@@ -11,6 +11,7 @@
 import type * as adaptiveTutor from "../adaptiveTutor.js";
 import type * as assessments from "../assessments.js";
 import type * as courses from "../courses.js";
+import type * as demo from "../demo.js";
 import type * as evaluations from "../evaluations.js";
 import type * as http from "../http.js";
 import type * as ingestion from "../ingestion.js";
@@ -31,6 +32,7 @@ declare const fullApi: ApiFromModules<{
   adaptiveTutor: typeof adaptiveTutor;
   assessments: typeof assessments;
   courses: typeof courses;
+  demo: typeof demo;
   evaluations: typeof evaluations;
   http: typeof http;
   ingestion: typeof ingestion;

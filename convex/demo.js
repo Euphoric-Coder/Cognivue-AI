@@ -1,5 +1,4 @@
 import { mutation, query } from "./_generated/server";
-import { v } from "convex/values";
 import { getCurrentUser, requireUser, cascadeDeleteCourse } from "./courses";
 
 export const getDemoCourse = query({
@@ -373,20 +372,19 @@ export async function seedDemoCourseForUser(ctx, user) {
     createdAt: now - 86400000 * 2,
   });
 
-  // 6. Insert Knowledge Graph Concepts (7)
+  // 6. Insert Knowledge Graph Concepts (7) matching courseConcepts schema
   const conCompositeId = await ctx.db.insert("courseConcepts", {
     courseId,
     userId: user._id,
     name: "Composite Functions",
     normalizedName: "composite functions",
     description: "A function formed by composing two functions f(g(x)), where the inner function output becomes the outer function input.",
-    summary: "Essential mathematical building block required before computing chain rule derivatives.",
-    category: "mathematical_foundations",
+    type: "concept",
     importance: "supporting",
-    depthLevel: 1,
+    sourceCount: 1,
     evidenceCount: 1,
-    status: "ready",
     aliases: ["Function Composition"],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -397,13 +395,12 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "Chain Rule",
     normalizedName: "chain rule",
     description: "The differentiation formula for composite functions: [f(g(x))]' = f'(g(x)) * g'(x).",
-    summary: "The cornerstone calculus formula powering backpropagation across nested layers.",
-    category: "differentiation",
+    type: "formula",
     importance: "core",
-    depthLevel: 2,
+    sourceCount: 2,
     evidenceCount: 2,
-    status: "ready",
     aliases: ["Chain Rule Differentiation"],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -414,13 +411,12 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "Backpropagation",
     normalizedName: "backpropagation",
     description: "Algorithm computing loss gradients with respect to all neural network parameters using recursive reverse-mode chain rule.",
-    summary: "Core learning algorithm in modern deep learning.",
-    category: "deep_learning",
+    type: "method",
     importance: "core",
-    depthLevel: 3,
+    sourceCount: 2,
     evidenceCount: 2,
-    status: "ready",
     aliases: ["Backward Pass"],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -431,13 +427,12 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "Gradient Descent",
     normalizedName: "gradient descent",
     description: "First-order iterative optimization algorithm for finding a local minimum of a differentiable objective function.",
-    summary: "Standard optimizer: w = w - alpha * grad(L).",
-    category: "optimization",
+    type: "method",
     importance: "core",
-    depthLevel: 2,
+    sourceCount: 2,
     evidenceCount: 2,
-    status: "ready",
     aliases: ["Steepest Descent"],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -448,13 +443,12 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "ReLU Activation",
     normalizedName: "relu activation",
     description: "Activation function defined as f(x) = max(0, x), preventing vanishing gradients for positive activations.",
-    summary: "Default non-linear activation in modern feed-forward and convolutional networks.",
-    category: "neural_architecture",
+    type: "concept",
     importance: "supporting",
-    depthLevel: 2,
+    sourceCount: 1,
     evidenceCount: 1,
-    status: "ready",
     aliases: ["Rectified Linear Unit"],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -465,13 +459,12 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "Vanishing Gradients",
     normalizedName: "vanishing gradients",
     description: "Problem in deep neural networks where gradients become exceedingly small during backpropagation through saturating activations.",
-    summary: "Training failure mode mitigated by ReLU and residual connections.",
-    category: "training_dynamics",
+    type: "concept",
     importance: "core",
-    depthLevel: 3,
+    sourceCount: 2,
     evidenceCount: 2,
-    status: "ready",
     aliases: [],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
@@ -482,28 +475,27 @@ export async function seedDemoCourseForUser(ctx, user) {
     name: "Gradient Clipping",
     normalizedName: "gradient clipping",
     description: "Technique that caps gradients at a maximum threshold to prevent exploding gradients during optimization.",
-    summary: "Stability mechanism for deep recurrent and attention networks.",
-    category: "training_stabilization",
+    type: "method",
     importance: "supporting",
-    depthLevel: 3,
+    sourceCount: 1,
     evidenceCount: 1,
-    status: "ready",
     aliases: [],
+    masteryEligible: true,
     createdAt: now - 86400000 * 2,
     updatedAt: now,
   });
 
-  // 7. Insert Concept Relationships (3)
+  // 7. Insert Concept Relationships (3) matching conceptRelationships schema
   await ctx.db.insert("conceptRelationships", {
     courseId,
     userId: user._id,
     fromConceptId: conCompositeId,
     toConceptId: conChainRuleId,
     relationType: "PREREQUISITE_OF",
-    description: "Understanding composite functions is required prior to applying the Chain Rule.",
-    strength: 0.95,
-    evidenceCount: 1,
-    status: "ready",
+    confidence: "high",
+    confidenceScore: 0.95,
+    explanation: "Understanding composite functions is required prior to applying the Chain Rule.",
+    evidenceSummary: "Notes Page 2 defines composite functions as prerequisite for chain rule.",
     createdAt: now - 86400000 * 2,
   });
 
@@ -513,10 +505,10 @@ export async function seedDemoCourseForUser(ctx, user) {
     fromConceptId: conChainRuleId,
     toConceptId: conBackpropId,
     relationType: "PREREQUISITE_OF",
-    description: "The Chain Rule is recursively evaluated across computational graph nodes during Backpropagation.",
-    strength: 0.98,
-    evidenceCount: 1,
-    status: "ready",
+    confidence: "high",
+    confidenceScore: 0.98,
+    explanation: "The Chain Rule is recursively evaluated across computational graph nodes during Backpropagation.",
+    evidenceSummary: "Lecture 04 at 12:20 demonstrates reverse-mode derivative composition.",
     createdAt: now - 86400000 * 2,
   });
 
@@ -526,24 +518,27 @@ export async function seedDemoCourseForUser(ctx, user) {
     fromConceptId: conVanishingId,
     toConceptId: conReluId,
     relationType: "ADDRESSED_BY",
-    description: "The vanishing gradient problem caused by saturating activations is mitigated by using ReLU.",
-    strength: 0.92,
-    evidenceCount: 2,
-    status: "ready",
+    confidence: "high",
+    confidenceScore: 0.92,
+    explanation: "The vanishing gradient problem caused by saturating activations is mitigated by using ReLU.",
+    evidenceSummary: "Slide 8 shows ReLU derivative remains constantly 1 for positive inputs.",
     createdAt: now - 86400000 * 2,
   });
 
-  // 8. Insert Assessment & Questions
+  // 8. Insert Assessment & Questions matching schema
   const assessmentId = await ctx.db.insert("assessments", {
     courseId,
     userId: user._id,
     title: "Calculus & Optimization Diagnostic",
     description: "Grounded 5-question multi-type assessment evaluating core calculus and optimization understanding.",
-    type: "quiz",
-    status: "published",
+    assessmentType: "topic_quiz",
+    status: "ready",
+    difficulty: "medium",
     questionCount: 5,
-    passingScore: 70,
     timeLimitMinutes: 20,
+    totalPoints: 100,
+    generatedQuestionCount: 5,
+    estimatedDurationMinutes: 20,
     createdAt: now - 86400000,
     updatedAt: now - 86400000,
   });
@@ -552,9 +547,9 @@ export async function seedDemoCourseForUser(ctx, user) {
     courseId,
     userId: user._id,
     assessmentId,
-    questionNumber: 1,
-    type: "mcq",
-    prompt: "What is the correct derivative of f(g(x)) according to the Chain Rule?",
+    questionIndex: 0,
+    questionType: "mcq",
+    questionText: "What is the correct derivative of f(g(x)) according to the Chain Rule?",
     options: [
       "f'(g(x)) + g'(x)",
       "f'(g(x)) * g'(x)",
@@ -563,8 +558,20 @@ export async function seedDemoCourseForUser(ctx, user) {
     ],
     correctAnswer: "f'(g(x)) * g'(x)",
     explanation: "By the Chain Rule, the derivative of f(g(x)) is the derivative of the outer function evaluated at the inner function, multiplied by the derivative of the inner function.",
+    difficulty: "medium",
+    conceptIds: [conChainRuleId],
+    conceptNames: ["Chain Rule"],
+    sourceEvidence: [
+      {
+        sourceId: srcPdfId.toString(),
+        sourceName: "Calculus Foundations Notes.pdf",
+        evidenceType: "text",
+        locationType: "page",
+        pageNumber: 5,
+        excerpt: "The Chain Rule states that the derivative of a composite function f(g(x)) is f'(g(x)) * g'(x)..."
+      }
+    ],
     points: 20,
-    conceptId: conChainRuleId,
     createdAt: now - 86400000,
   });
 
@@ -572,14 +579,26 @@ export async function seedDemoCourseForUser(ctx, user) {
     courseId,
     userId: user._id,
     assessmentId,
-    questionNumber: 2,
-    type: "true_false",
-    prompt: "True or False: In gradient descent, an excessively large learning rate alpha can cause optimization to diverge.",
+    questionIndex: 1,
+    questionType: "true_false",
+    questionText: "True or False: In gradient descent, an excessively large learning rate alpha can cause optimization to diverge.",
     options: ["True", "False"],
     correctAnswer: "True",
     explanation: "As shown in the training loss curves, if alpha is too large (e.g. alpha = 1.5), weight updates overshoot and diverge.",
+    difficulty: "easy",
+    conceptIds: [conGradDescentId],
+    conceptNames: ["Gradient Descent"],
+    sourceEvidence: [
+      {
+        sourceId: srcPdfId.toString(),
+        sourceName: "Calculus Foundations Notes.pdf",
+        evidenceType: "text",
+        locationType: "page",
+        pageNumber: 9,
+        excerpt: "If alpha is too large, optimization may diverge..."
+      }
+    ],
     points: 20,
-    conceptId: conGradDescentId,
     createdAt: now - 86400000,
   });
 
@@ -587,9 +606,9 @@ export async function seedDemoCourseForUser(ctx, user) {
     courseId,
     userId: user._id,
     assessmentId,
-    questionNumber: 3,
-    type: "multi_select",
-    prompt: "Which of the following activation properties are true for ReLU? (Select all that apply)",
+    questionIndex: 2,
+    questionType: "multiple_select",
+    questionText: "Which of the following activation properties are true for ReLU? (Select all that apply)",
     options: [
       "Derivative is 1 for positive inputs",
       "Mitigates vanishing gradients compared to sigmoid",
@@ -598,8 +617,20 @@ export async function seedDemoCourseForUser(ctx, user) {
     ],
     correctAnswer: ["Derivative is 1 for positive inputs", "Mitigates vanishing gradients compared to sigmoid", "Defined as f(x) = max(0, x)"],
     explanation: "ReLU outputs max(0, x) with gradient 1 for x > 0 and does not saturate on positive values.",
+    difficulty: "medium",
+    conceptIds: [conReluId],
+    conceptNames: ["ReLU Activation"],
+    sourceEvidence: [
+      {
+        sourceId: srcPptxId.toString(),
+        sourceName: "Neural Networks & Optimization.pptx",
+        evidenceType: "text",
+        locationType: "slide",
+        slideNumber: 8,
+        excerpt: "The Rectified Linear Unit (ReLU) is defined as f(x) = max(0, x)..."
+      }
+    ],
     points: 20,
-    conceptId: conReluId,
     createdAt: now - 86400000,
   });
 
@@ -607,13 +638,26 @@ export async function seedDemoCourseForUser(ctx, user) {
     courseId,
     userId: user._id,
     assessmentId,
-    questionNumber: 4,
-    type: "short_answer",
-    prompt: "What threshold tau is recommended for gradient clipping in Lecture 04 to stabilize exploding gradients?",
+    questionIndex: 3,
+    questionType: "short_answer",
+    questionText: "What threshold tau is recommended for gradient clipping in Lecture 04 to stabilize exploding gradients?",
     correctAnswer: "1.0",
     explanation: "Lecture 04 specifies norm-based gradient clipping with threshold tau = 1.0.",
+    difficulty: "medium",
+    conceptIds: [conClippingId],
+    conceptNames: ["Gradient Clipping"],
+    sourceEvidence: [
+      {
+        sourceId: srcVideoId.toString(),
+        sourceName: "Lecture 04: Backpropagation & Chain Rule.mp4",
+        evidenceType: "text",
+        locationType: "video",
+        startTime: 2160,
+        endTime: 2325,
+        excerpt: "Near the end of Lecture 04 at 36:00, we address exploding gradients using norm-based gradient clipping with threshold tau = 1.0..."
+      }
+    ],
     points: 20,
-    conceptId: conClippingId,
     createdAt: now - 86400000,
   });
 
@@ -621,34 +665,47 @@ export async function seedDemoCourseForUser(ctx, user) {
     courseId,
     userId: user._id,
     assessmentId,
-    questionNumber: 5,
-    type: "concept_explanation",
-    prompt: "Explain how decomposing an expression into a composite function f(g(x)) enables computing the derivative with the Chain Rule.",
+    questionIndex: 4,
+    questionType: "concept_explanation",
+    questionText: "Explain how decomposing an expression into a composite function f(g(x)) enables computing the derivative with the Chain Rule.",
     correctAnswer: "Identify inner function g(x) and outer function f(u); compute df/du and du/dx; multiply them together.",
     explanation: "Function decomposition breaks complex expressions into nested sub-expressions whose elementary derivatives multiply together.",
+    difficulty: "hard",
+    conceptIds: [conCompositeId],
+    conceptNames: ["Composite Functions"],
+    sourceEvidence: [
+      {
+        sourceId: srcPdfId.toString(),
+        sourceName: "Calculus Foundations Notes.pdf",
+        evidenceType: "text",
+        locationType: "page",
+        pageNumber: 2,
+        excerpt: "A composite function f(g(x)) applies an inner function g first and passes its output into an outer function f..."
+      }
+    ],
     points: 20,
-    conceptId: conCompositeId,
     createdAt: now - 86400000,
   });
 
-  // 9. Pre-populate Learner Model States demonstrating V9 Adaptive Tutoring
-  // - Chain Rule: Developing, mastery 54%, 3 attempts, medium confidence
+  // 9. Pre-populate Learner Model States matching learnerConceptStates schema
   await ctx.db.insert("learnerConceptStates", {
     userId: user._id,
     courseId,
     conceptId: conChainRuleId,
     conceptKey: "chain_rule",
     conceptName: "Chain Rule",
-    masteryScore: 54,
+    importance: "core",
+    masteryProbability: 0.54,
     masteryBand: "developing",
     confidence: "medium",
+    confidenceScore: 0.65,
     evidenceCount: 3,
     totalAttempts: 3,
     correctAttempts: 1,
     partialAttempts: 1,
     incorrectAttempts: 1,
-    weightedScore: 54,
-    recentScore: 50,
+    weightedScore: 0.54,
+    recentScore: 0.50,
     difficultyExposure: { easy: 1, medium: 2, hard: 0 },
     lastObservedAt: now - 3600000 * 5,
     firstObservedAt: now - 86400000 * 2,
@@ -660,56 +717,58 @@ export async function seedDemoCourseForUser(ctx, user) {
     updatedAt: now,
   });
 
-  // - Gradient Descent: Strong, mastery 92%, 4 attempts, high confidence
   await ctx.db.insert("learnerConceptStates", {
     userId: user._id,
     courseId,
     conceptId: conGradDescentId,
     conceptKey: "gradient_descent",
     conceptName: "Gradient Descent",
-    masteryScore: 92,
-    masteryBand: "mastered",
+    importance: "core",
+    masteryProbability: 0.92,
+    masteryBand: "strong",
     confidence: "high",
+    confidenceScore: 0.90,
     evidenceCount: 4,
     totalAttempts: 4,
     correctAttempts: 4,
     partialAttempts: 0,
     incorrectAttempts: 0,
-    weightedScore: 92,
-    recentScore: 95,
+    weightedScore: 0.92,
+    recentScore: 0.95,
     difficultyExposure: { easy: 1, medium: 2, hard: 1 },
     lastObservedAt: now - 3600000 * 3,
     firstObservedAt: now - 86400000 * 2,
     trend: "improving",
-    trendDelta: 12,
+    trendDelta: 0.12,
     readiness: "ready",
     prerequisiteCount: 0,
     modelVersion: "learner-v1",
     updatedAt: now,
   });
 
-  // - Composite Functions: Needs Attention, mastery 32%, 2 attempts, low confidence, blocker for Chain Rule
   await ctx.db.insert("learnerConceptStates", {
     userId: user._id,
     courseId,
     conceptId: conCompositeId,
     conceptKey: "composite_functions",
     conceptName: "Composite Functions",
-    masteryScore: 32,
-    masteryBand: "novice",
+    importance: "supporting",
+    masteryProbability: 0.32,
+    masteryBand: "needs_attention",
     confidence: "low",
+    confidenceScore: 0.40,
     evidenceCount: 2,
     totalAttempts: 2,
     correctAttempts: 0,
     partialAttempts: 1,
     incorrectAttempts: 1,
-    weightedScore: 32,
-    recentScore: 25,
+    weightedScore: 0.32,
+    recentScore: 0.25,
     difficultyExposure: { easy: 1, medium: 1, hard: 0 },
     lastObservedAt: now - 3600000 * 8,
     firstObservedAt: now - 86400000 * 2,
     trend: "declining",
-    trendDelta: -8,
+    trendDelta: -0.08,
     readiness: "needs_attention",
     prerequisiteCount: 0,
     modelVersion: "learner-v1",
@@ -728,13 +787,13 @@ export async function seedDemoCourseForUser(ctx, user) {
     reason: "assessment_graded",
     conceptDeltas: [
       { conceptId: conChainRuleId.toString(), conceptName: "Chain Rule", before: 0, after: 54, delta: 54, masteryBand: "developing", confidence: "medium", evidenceCount: 3 },
-      { conceptId: conGradDescentId.toString(), conceptName: "Gradient Descent", before: 0, after: 92, delta: 92, masteryBand: "mastered", confidence: "high", evidenceCount: 4 },
-      { conceptId: conCompositeId.toString(), conceptName: "Composite Functions", before: 0, after: 32, delta: 32, masteryBand: "novice", confidence: "low", evidenceCount: 2 },
+      { conceptId: conGradDescentId.toString(), conceptName: "Gradient Descent", before: 0, after: 92, delta: 92, masteryBand: "strong", confidence: "high", evidenceCount: 4 },
+      { conceptId: conCompositeId.toString(), conceptName: "Composite Functions", before: 0, after: 32, delta: 32, masteryBand: "needs_attention", confidence: "low", evidenceCount: 2 },
     ],
     timestamp: now - 3600000 * 3,
   });
 
-  // 11. Misconception in learnerMisconceptions
+  // 11. Misconception in learnerMisconceptions matching schema
   await ctx.db.insert("learnerMisconceptions", {
     userId: user._id,
     courseId,
@@ -742,15 +801,18 @@ export async function seedDemoCourseForUser(ctx, user) {
     conceptName: "Chain Rule",
     misconceptionKey: "chain_rule_sum_confusion",
     description: "Adds outer and inner derivatives f'(g(x)) + g'(x) instead of multiplying them f'(g(x)) * g'(x).",
-    evidenceText: "Student selected addition operator in diagnostic step 1.",
-    severity: "medium",
-    status: "active",
-    sourceObservationId: null,
-    detectedAt: now - 3600000 * 5,
+    evidenceCount: 1,
+    confidence: "medium",
+    confidenceScore: 0.75,
+    firstObservedAt: now - 3600000 * 5,
+    lastObservedAt: now - 3600000 * 5,
+    active: true,
+    sourceResponseIds: ["diag_resp_01"],
+    updatedAt: now,
   });
 
-  // 12. Study Recommendations (V10)
-  const recCompositeId = await ctx.db.insert("studyRecommendations", {
+  // 12. Study Recommendations (V10) matching schema
+  await ctx.db.insert("studyRecommendations", {
     userId: user._id,
     courseId,
     conceptId: conCompositeId,
@@ -803,7 +865,7 @@ export async function seedDemoCourseForUser(ctx, user) {
     updatedAt: now,
   });
 
-  // 13. Study Plan & Items
+  // 13. Study Plan & Items matching schema
   const studyPlanId = await ctx.db.insert("studyPlans", {
     userId: user._id,
     courseId,
